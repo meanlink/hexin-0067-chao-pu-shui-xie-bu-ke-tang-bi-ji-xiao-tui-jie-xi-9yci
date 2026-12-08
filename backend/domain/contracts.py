@@ -36,3 +36,27 @@ class DividerIn(BaseModel):
 class AcceptIn(BaseModel):
     receiving_group: Code
     note: Note
+
+
+class DeferIn(BaseModel):
+    # 省略时由引擎选取两门同时满足的最早分钟（题面锚点会从第 6 分钟顺延到第 7 分钟）
+    minute: int | None = Field(default=None, ge=1, le=45)
+    reason: Note | None = None
+
+
+class DryClothIn(BaseModel):
+    cloth_code: Code | None = None
+    note: Note | None = None
+
+
+class CancelIn(BaseModel):
+    reason: Note | None = None
+
+
+class ChangeIn(BaseModel):
+    # 换班：可改接收组 / 条区 / 目标分钟；留空表示沿用原预约字段，派生新班次。
+    # 新接收组与原离开组相同的校验在 lifecycle 构造 BookingIn 时完成。
+    next_group: Code | None = None
+    zone_code: Code | None = None
+    minute: int | None = Field(default=None, ge=1, le=45)
+    reason: Note | None = None

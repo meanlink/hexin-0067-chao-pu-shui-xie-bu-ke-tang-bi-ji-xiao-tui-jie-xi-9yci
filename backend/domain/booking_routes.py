@@ -36,3 +36,11 @@ def isolate(item: int, body: DividerIn, user=Depends(allow("operator"))):
 def accept(item: int,body: AcceptIn,user=Depends(allow("admin"))):
     with transaction() as conn:
         return handoff.deliver(conn,booking_store.booking(conn,item,lock=True),body,user["id"])
+
+
+@router.post("/{item}/confirm")
+def confirm(item: int,body: AcceptIn,user=Depends(allow("admin","operator"))):
+    # 同表确认的别名入口：与 /accept 共用幂等交付逻辑，并发/重试只落一笔。
+    # 仍受“测量人与确认人必须不同”的独立复核约束。
+    with transaction() as conn:
+        return handoff.deliver(conn,booking_store.booking(conn,item,lock=True),body,user["id"])
